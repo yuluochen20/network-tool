@@ -1053,19 +1053,6 @@ class App:
         rec = self._rec_by_ip(which, ip)
         menu = tk.Menu(self.root, tearoff=0)
 
-        act = tk.Menu(menu, tearoff=0)
-        # 激活：海康未初始化设备才可用；大华未上报激活状态，先占位
-        init = (rec or {}).get("init") or ""
-        can_activate = which == "hik" and "未初始化" in init
-        act.add_command(label="激活设备", state=("normal" if can_activate else "disabled"),
-                         command=lambda: self._open_action(which, rec, "activate"))
-        act.add_command(label="网络参数（IP/掩码/网关）",
-                        command=lambda: self._open_action(which, rec, "network"))
-        act.add_command(label="修改密码",
-                        command=lambda: self._open_action(which, rec, "password"))
-        menu.add_cascade(label="设备操作", menu=act)
-        menu.add_separator()
-
         scheme, port = self._device_web_target(which, rec)
         menu.add_command(label=f"打开 Web 管理页  http://{ip}" + (f":{port}" if port else ""),
                          command=lambda: self.open_web(ip, scheme, port))
@@ -1080,72 +1067,6 @@ class App:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
             menu.grab_release()
-
-    # ---------- 设备操作对话框（激活 / 网络参数 / 修改密码）----------
-    def _open_action(self, which, rec, action):
-        if not rec:
-            messagebox.showinfo("提示", "未选中设备")
-            return
-        titles = {"activate": "激活设备", "network": "网络参数", "password": "修改密码"}
-        notes = {
-            "activate": "激活需向未激活设备下发厂商私有激活报文（密码按厂商规则加密）。"
-                        "当前版本暂未实现本地协议下发，可先通过设备 Web 管理页完成激活。",
-            "network": "修改 IP / 掩码 / 网关需设备已激活并通过认证。"
-                       "当前版本暂未实现本地协议下发，可在 Web 管理页「网络配置」中修改。",
-            "password": "修改密码需通过设备认证后再下发。"
-                        "当前版本暂未实现，可在 Web 管理页「用户 / 密码」中修改。",
-        }
-        win = tk.Toplevel(self.root)
-        win.transient(self.root)
-        win.resizable(False, False)
-        win.title(titles[action])
-        pad = ttk.Frame(win, padding=16)
-        pad.pack(fill="both", expand=True)
-
-        info = (f"型号：{rec.get('model', '-')}    序列号：{rec.get('serial', '-')}\n"
-                f"IP：{rec['ip']}    MAC：{rec.get('mac', '-')}")
-        ttk.Label(pad, text=info, justify="left").pack(anchor="w")
-
-        form = ttk.Frame(pad)
-        form.pack(fill="x", pady=(12, 8))
-        form.columnconfigure(1, weight=1)
-        entries = {}
-        row = 0
-
-        def add_row(label, key, show=None):
-            nonlocal row
-            ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=4)
-            e = ttk.Entry(form, show=show, width=28)
-            e.grid(row=row, column=1, sticky="ew", pady=4, padx=(10, 0))
-            entries[key] = e
-            row += 1
-
-        if action == "activate":
-            add_row("激活密码：", "pwd", "*")
-            add_row("确认密码：", "pwd2", "*")
-        elif action == "network":
-            add_row("IP 地址：", "ip")
-            add_row("子网掩码：", "mask")
-            add_row("网关：", "gw")
-        else:
-            add_row("旧密码：", "old", "*")
-            add_row("新密码：", "pwd", "*")
-            add_row("确认新密码：", "pwd2", "*")
-
-        ttk.Label(pad, text=notes[action], foreground=UI_TEXT_SUB,
-                  wraplength=380, justify="left").pack(anchor="w", pady=(4, 12))
-
-        scheme, port = self._device_web_target(which, rec)
-        btns = ttk.Frame(pad)
-        btns.pack(fill="x")
-        ttk.Button(btns, text=titles[action], style="Primary.TButton", state="disabled",
-                   command=lambda: messagebox.showinfo(
-                       "暂未支持", "该配置项待厂商私有协议支持，可先通过 Web 管理页操作。")
-                   ).pack(side="left")
-        ttk.Button(btns, text="打开 Web 管理页",
-                   command=lambda: self.open_web(rec["ip"], scheme, port)
-                   ).pack(side="left", padx=8)
-        ttk.Button(btns, text="关闭", command=win.destroy).pack(side="right")
 
     def _clear_tree(self, which):
         if which == "hik":
@@ -1213,8 +1134,8 @@ class App:
                  "init": ("初始化状态", 95), "http": ("HTTP端口", 80),
                  "mac": ("MAC地址", 125)}
         self.hik_tree = self._make_tree(tab, cols, heads, 2, "hik")
-        self._add_tip(tab, "右键设备行可激活未初始化设备、查看网络参数 / 修改密码，或打开 Web 管理页；"
-                           "激活与改配的私有协议下发待后续版本支持。", 3)
+        self._add_tip(tab, "右键设备行可打开 Web 管理页、长 Ping 或复制 IP；"
+                           "激活与改配请通过设备原厂工具或 Web 页面操作。", 3)
 
     def _fill_hik_row(self, r, idx=None):
         self.hik_tree.insert("", "end", values=(
@@ -1330,8 +1251,8 @@ class App:
                  "model": ("型号", 165), "version": ("版本号", 145),
                  "serial": ("序列号", 170), "source": ("来源", 120)}
         self.dahua_tree = self._make_tree(tab, cols, heads, 3, "dahua")
-        self._add_tip(tab, "右键设备行可查看网络参数 / 修改密码，或打开 Web 管理页；"
-                           "激活与改配的私有协议下发待后续版本支持。", 4)
+        self._add_tip(tab, "右键设备行可打开 Web 管理页、长 Ping 或复制 IP；"
+                           "网络配置与密码修改请通过设备 Web 页面操作。", 4)
 
     def _fill_dahua_row(self, r, idx=None):
         self.dahua_tree.insert("", "end", values=(
