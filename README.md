@@ -53,7 +53,7 @@ Windows 桌面版局域网网络工具，集 **批量 Ping**、**局域网设备
 
 ## 下载
 
-直接下载仓库里的 [`NetworkTool-v1.0.exe`](./NetworkTool-v1.0.exe)（Windows 10/11 x64，绿色单文件，无需安装）。
+最新版：[`NetworkTool-v1.1.exe`](./NetworkTool-v1.1.exe)（Windows 10/11 x64，绿色单文件，无需安装）。旧版 `NetworkTool-v1.0.exe` 保留在仓库备查。
 
 ## 从源码构建
 
