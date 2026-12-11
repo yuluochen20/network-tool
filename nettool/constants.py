@@ -12,9 +12,30 @@ HIST_PATH = os.path.join(
 )
 
 # 网格状态配色
-COLOR_ONLINE = "#00A000"
-COLOR_OFFLINE = "#CC0000"
-COLOR_IDLE = "#9E9E9E"
+COLOR_ONLINE = "#16A34A"
+COLOR_OFFLINE = "#DC2626"
+COLOR_IDLE = "#9AA1AC"
+
+# ---------------------------------------------------------------------------
+# 界面 UI 色板（浅色现代卡片风）
+# ---------------------------------------------------------------------------
+UI_BG = "#F2F4F8"          # 页面背景
+UI_CARD = "#FFFFFF"        # 卡片背景
+UI_BORDER = "#E3E8EF"      # 分隔线 / 边框
+UI_PRIMARY = "#2563EB"     # 主强调（主按钮、选中、链接）
+UI_PRIMARY_HOVER = "#1D4ED8"
+UI_PRIMARY_LIGHT = "#E8F0FE"
+UI_TEXT = "#1F2937"        # 主文字
+UI_TEXT_SUB = "#6B7280"    # 次要文字
+UI_TEXT_MUTED = "#9AA1AC"  # 弱化文字
+UI_HEAD_BG = "#F1F5F9"     # 表头底色
+UI_HEAD_FG = "#334155"     # 表头文字
+UI_ZEBRA = "#F8FAFC"       # 斑马纹
+UI_SELECT = "#E8F0FE"      # 选中行
+UI_SUCCESS = "#16A34A"
+UI_DANGER = "#DC2626"
+UI_INPUT_BORDER = "#D1D9E0"
+UI_TIP = "#8A919E"
 
 # ---------------------------------------------------------------------------
 # MAC OUI 前缀库（仅作辅助判断，最终以 RTSP / HTTP 指纹为准）

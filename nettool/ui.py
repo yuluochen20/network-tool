@@ -18,6 +18,10 @@ from . import core, protocols
 from .constants import (
     COLOR_ONLINE, COLOR_OFFLINE, COLOR_IDLE, PROBE_PORTS,
     CREATE_NO_WINDOW, DEVICE_POOL_WORKERS, PROBE_POOL_WORKERS,
+    UI_BG, UI_CARD, UI_BORDER, UI_PRIMARY, UI_PRIMARY_HOVER,
+    UI_PRIMARY_LIGHT, UI_TEXT, UI_TEXT_SUB, UI_TEXT_MUTED, UI_HEAD_BG,
+    UI_HEAD_FG, UI_ZEBRA, UI_SELECT, UI_SUCCESS, UI_DANGER,
+    UI_INPUT_BORDER, UI_TIP,
 )
 
 
@@ -188,7 +192,7 @@ class LongPingWindow:
 
 class App:
     APP_NAME = "网络工具"
-    APP_VERSION = "v1.1"
+    APP_VERSION = "v1.2"
     APP_AUTHOR = "ysl"
     APP_EMAIL = "328357351@qq.com"
 
@@ -221,28 +225,11 @@ class App:
         self._tip_labels = []           # 底部说明文字（随窗口宽度自动换行）
 
         root.title("网络工具")
-        root.geometry("880x700")
-        root.minsize(720, 620)
+        root.geometry("960x720")
+        root.minsize(760, 640)
         root.resizable(True, True)
-        root.configure(bg="#F4F5F7")
-
-        style = ttk.Style()
-        try:
-            style.theme_use("vista")
-        except Exception:
-            pass
-        base_font = ("Microsoft YaHei", 9)
-        style.configure(".", font=base_font)
-        style.configure("Treeview", rowheight=24, font=base_font,
-                        background="#FFFFFF", fieldbackground="#FFFFFF")
-        style.configure("Treeview.Heading", font=("Microsoft YaHei", 9, "bold"))
-        style.configure("TNotebook", background="#F4F5F7", borderwidth=0)
-        style.configure("TNotebook.Tab", padding=(14, 6), font=base_font)
-        style.configure("TFrame", background="#F4F5F7")
-        style.configure("TButton", font=base_font, padding=(10, 3))
-        style.configure("TLabel", font=base_font, background="#F4F5F7")
-        style.configure("TEntry", font=base_font)
-        style.configure("TProgressbar", thickness=6)
+        root.configure(bg=UI_BG)
+        self._setup_theme()
 
         self.nb = ttk.Notebook(root)
         self.nb.pack(fill="both", expand=True, padx=8, pady=8)
@@ -289,6 +276,72 @@ class App:
         root.after(300, self._apply_tip_wrap)   # 初次布局后按实际宽度换行
         root.after(80, self.poll_queue)
         root.after(600, self._start_passive)
+
+    # ==================== 主题 ====================
+    def _setup_theme(self):
+        """浅色现代卡片风：基于 clam 主题深度自定义配色与控件质感。"""
+        style = ttk.Style()
+        try:
+            style.theme_use("clam")
+        except Exception:
+            pass
+        base_font = ("Microsoft YaHei", 9)
+        self._base_font = base_font
+
+        style.configure(".", font=base_font, background=UI_BG,
+                        foreground=UI_TEXT, bordercolor=UI_BORDER,
+                        focuscolor=UI_PRIMARY, highlightthickness=0)
+        style.configure("TFrame", background=UI_BG)
+        style.configure("TLabel", background=UI_BG, foreground=UI_TEXT)
+        style.configure("TButton", background=UI_CARD, foreground=UI_TEXT,
+                        bordercolor=UI_INPUT_BORDER, padding=(12, 6),
+                        font=base_font)
+        style.map("TButton",
+                  background=[("hover", "#F1F5F9"), ("active", "#E9EEF4")],
+                  bordercolor=[("hover", UI_PRIMARY)],
+                  foreground=[("disabled", UI_TEXT_MUTED)])
+        # 主按钮（强调色）
+        style.configure("Primary.TButton", background=UI_PRIMARY,
+                        foreground="#FFFFFF", bordercolor=UI_PRIMARY,
+                        padding=(12, 6), font=base_font)
+        style.map("Primary.TButton",
+                  background=[("hover", UI_PRIMARY_HOVER),
+                              ("active", UI_PRIMARY_HOVER)],
+                  bordercolor=[("hover", UI_PRIMARY_HOVER)])
+        style.configure("TEntry", fieldbackground=UI_CARD,
+                        bordercolor=UI_INPUT_BORDER, padding=(6, 5))
+        style.configure("TCombobox", fieldbackground=UI_CARD,
+                        bordercolor=UI_INPUT_BORDER, padding=(6, 5))
+        style.configure("TProgressbar", thickness=6,
+                        background=UI_PRIMARY, troughcolor=UI_BORDER)
+        # 表格
+        style.configure("Treeview", background=UI_CARD, fieldbackground=UI_CARD,
+                        foreground=UI_TEXT, rowheight=26, bordercolor=UI_BORDER,
+                        font=base_font)
+        style.map("Treeview",
+                  background=[("selected", UI_SELECT)],
+                  foreground=[("selected", UI_TEXT)])
+        style.configure("Treeview.Heading", background=UI_HEAD_BG,
+                        foreground=UI_HEAD_FG, font=("Microsoft YaHei", 9, "bold"),
+                        padding=(8, 7), bordercolor=UI_BORDER)
+        # 标签页
+        style.configure("TNotebook", background=UI_BG, borderwidth=0)
+        style.configure("TNotebook.Tab", padding=(16, 8), background=UI_BG,
+                        foreground=UI_TEXT_SUB, font=base_font)
+        style.map("TNotebook.Tab",
+                  background=[("selected", UI_CARD)],
+                  foreground=[("selected", UI_PRIMARY)])
+        # 滚动条
+        style.configure("Vertical.Scrollbar", background=UI_CARD,
+                        troughcolor=UI_BG, arrowcolor=UI_TEXT_SUB,
+                        bordercolor=UI_BORDER, width=10)
+        style.configure("Horizontal.Scrollbar", background=UI_CARD,
+                        troughcolor=UI_BG, arrowcolor=UI_TEXT_SUB,
+                        bordercolor=UI_BORDER, height=10)
+        # 白色卡片容器
+        style.configure("Card.TFrame", background=UI_CARD)
+        style.configure("Card.TLabel", background=UI_CARD, foreground=UI_TEXT)
+        style.configure("Card.TCheckbutton", background=UI_CARD)
 
     # ==================== 关于 ====================
     def show_about(self):
@@ -380,7 +433,7 @@ class App:
     # ==================== 说明文字自动换行 ====================
     def _add_tip(self, tab, text, row):
         """页面底部的灰色说明文字：小字号、随窗口宽度自动换行、尽量省地方"""
-        lbl = ttk.Label(tab, padding=(10, 1, 10, 2), foreground="#8A8F98",
+        lbl = ttk.Label(tab, padding=(10, 1, 10, 2), foreground=UI_TIP,
                         font=("Microsoft YaHei", 8), text=text,
                         wraplength=820, justify="left")
         lbl.grid(row=row, column=0, sticky="ew")
@@ -473,17 +526,18 @@ class App:
         self.entry.insert(0, "192.168.0.0")
         self.entry.pack(side="left", padx=6)
         self.entry.bind("<Return>", lambda e: self.start_scan())
-        self.btn_scan = ttk.Button(top, text="批量Ping", command=self.start_scan)
+        self.btn_scan = ttk.Button(top, text="批量Ping", style="Primary.TButton",
+                                   command=self.start_scan)
         self.btn_scan.pack(side="left", padx=(0, 6))
         self.btn_export = ttk.Button(top, text="导出报表", command=self.export_report,
                                      state="disabled")
         self.btn_export.pack(side="left")
 
-        # 网格容器：随窗口拉伸，单元格均分；浅色底 + 细分隔线
-        holder = tk.Frame(tab, bg="#D9DBDF")
+        # 网格容器：随窗口拉伸，单元格均分；白底卡片 + 细分隔线
+        holder = tk.Frame(tab, bg=UI_BORDER)
         holder.grid(row=1, column=0, sticky="nsew", padx=8, pady=(0, 8))
         self.grid_holder = holder
-        self.grid_frame = tk.Frame(holder, bg="#D9DBDF")
+        self.grid_frame = tk.Frame(holder, bg=UI_CARD)
         self.grid_frame.pack(fill="both", expand=True, padx=1, pady=1)
         for r in range(16):
             self.grid_frame.rowconfigure(r, weight=1, uniform="cell")
@@ -492,7 +546,7 @@ class App:
         for i in range(256):
             row, col = divmod(i, 16)
             cell = tk.Label(self.grid_frame, text=str(i), relief="flat", bd=0,
-                            bg="#FFFFFF", fg="#8A8F98",
+                            bg=UI_CARD, fg=UI_TEXT_MUTED,
                             font=("Segoe UI", self._font_size, "bold"))
             cell.grid(row=row, column=col, sticky="nsew", padx=1, pady=1)
             tip = Tooltip(cell)
@@ -550,7 +604,7 @@ class App:
         self.btn_scan.config(state="disabled")
         self.btn_export.config(state="disabled")
         for i, cell in enumerate(self.cells):
-            cell.config(bg="#FFFFFF", fg="#8A8F98", text=str(i))
+            cell.config(bg=UI_CARD, fg=UI_TEXT_MUTED, text=str(i))
         self.status.config(text=f"正在扫描 {base}.0 - {base}.255 ...")
         pool = ThreadPoolExecutor(max_workers=100)
         for i in range(256):
@@ -854,14 +908,15 @@ class App:
 
         bar2 = ttk.Frame(tab, padding=(8, 2, 8, 2))
         bar2.grid(row=1, column=0, sticky="ew")
-        self.btn_dev = ttk.Button(bar2, text="发现设备", command=self.start_device_scan)
+        self.btn_dev = ttk.Button(bar2, text="发现设备", style="Primary.TButton",
+                                  command=self.start_device_scan)
         self.btn_dev.pack(side="left")
         self.btn_dev_export = ttk.Button(bar2, text="导出设备清单",
                                          command=self.export_devices, state="disabled")
         self.btn_dev_export.pack(side="left", padx=6)
         ttk.Label(bar2, text="（支持跨网段：填不同网段的起止 IP 即可）",
-                  foreground="#777777").pack(side="left")
-        self.lbl_dev = ttk.Label(bar2, text="共 0 台 / 视频设备 0 台", foreground="#333333")
+                  foreground=UI_TEXT_SUB).pack(side="left")
+        self.lbl_dev = ttk.Label(bar2, text="共 0 台 / 视频设备 0 台", foreground=UI_TEXT)
         self.lbl_dev.pack(side="right")
 
         self.dev_bar = ttk.Progressbar(tab, mode="indeterminate")
@@ -889,8 +944,8 @@ class App:
         self.tree.grid(row=0, column=0, sticky="nsew")
         vsb.grid(row=0, column=1, sticky="ns")
         hsb.grid(row=1, column=0, sticky="ew")
-        self.tree.tag_configure("cam", background="#E8F5E9")
-        self.tree.tag_configure("other", background="#FFFFFF")
+        self.tree.tag_configure("cam", background="#EAF7EF")
+        self.tree.tag_configure("other", background=UI_CARD)
         self.tree.bind("<Double-1>", self.on_device_double_click)
         self.tree.bind("<Button-3>", self.on_device_right_click)
 
@@ -962,10 +1017,11 @@ class App:
         tree.grid(row=0, column=0, sticky="nsew")
         vsb.grid(row=0, column=1, sticky="ns")
         hsb.grid(row=1, column=0, sticky="ew")
-        tree.tag_configure("cam", background="#E8F5E9")
-        tree.tag_configure("hist", background="#F7F7F7", foreground="#9AA0A6")
+        tree.tag_configure("cam", background="#EAF7EF")
+        tree.tag_configure("hist", background=UI_ZEBRA, foreground=UI_TEXT_MUTED)
         tree.bind("<Double-1>", lambda e, t=tree: self._tree_long_ping(t))
-        tree.bind("<Button-3>", lambda e, t=tree: self._tree_menu(e, t))
+        tree.bind("<Button-3>",
+                  lambda e, t=tree, w=which: self._tree_menu(e, t, w))
         return tree
 
     def _tree_long_ping(self, tree):
@@ -974,16 +1030,45 @@ class App:
             return
         LongPingWindow(self.root, tree.item(sel[0], "values")[1])
 
-    def _tree_menu(self, event, tree):
+    def _rec_by_ip(self, which, ip):
+        recs = (self.hik_records if which == "hik" else self.dahua_records)
+        return next((r for r in recs if r["ip"] == ip), None)
+
+    def _device_web_target(self, which, rec):
+        """返回 (scheme, port) 用于打开设备 Web 管理页。"""
+        if not rec:
+            return "http", None
+        port = rec.get("http") or rec.get("http_port") or ""
+        if port and str(port).isdigit():
+            return "http", int(port)
+        return "http", None
+
+    def _tree_menu(self, event, tree, which):
         row = tree.identify_row(event.y)
         if not row:
             return
         tree.selection_set(row)
         vals = tree.item(row, "values")
         ip = vals[1]
+        rec = self._rec_by_ip(which, ip)
         menu = tk.Menu(self.root, tearoff=0)
-        menu.add_command(label=f"打开网页  http://{ip}",
-                         command=lambda: self.open_web(ip, "http"))
+
+        act = tk.Menu(menu, tearoff=0)
+        # 激活：海康未初始化设备才可用；大华未上报激活状态，先占位
+        init = (rec or {}).get("init") or ""
+        can_activate = which == "hik" and "未初始化" in init
+        act.add_command(label="激活设备", state=("normal" if can_activate else "disabled"),
+                         command=lambda: self._open_action(which, rec, "activate"))
+        act.add_command(label="网络参数（IP/掩码/网关）",
+                        command=lambda: self._open_action(which, rec, "network"))
+        act.add_command(label="修改密码",
+                        command=lambda: self._open_action(which, rec, "password"))
+        menu.add_cascade(label="设备操作", menu=act)
+        menu.add_separator()
+
+        scheme, port = self._device_web_target(which, rec)
+        menu.add_command(label=f"打开 Web 管理页  http://{ip}" + (f":{port}" if port else ""),
+                         command=lambda: self.open_web(ip, scheme, port))
         menu.add_command(label=f"打开网页  https://{ip}",
                          command=lambda: self.open_web(ip, "https"))
         menu.add_separator()
@@ -995,6 +1080,72 @@ class App:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
             menu.grab_release()
+
+    # ---------- 设备操作对话框（激活 / 网络参数 / 修改密码）----------
+    def _open_action(self, which, rec, action):
+        if not rec:
+            messagebox.showinfo("提示", "未选中设备")
+            return
+        titles = {"activate": "激活设备", "network": "网络参数", "password": "修改密码"}
+        notes = {
+            "activate": "激活需向未激活设备下发厂商私有激活报文（密码按厂商规则加密）。"
+                        "当前版本暂未实现本地协议下发，可先通过设备 Web 管理页完成激活。",
+            "network": "修改 IP / 掩码 / 网关需设备已激活并通过认证。"
+                       "当前版本暂未实现本地协议下发，可在 Web 管理页「网络配置」中修改。",
+            "password": "修改密码需通过设备认证后再下发。"
+                        "当前版本暂未实现，可在 Web 管理页「用户 / 密码」中修改。",
+        }
+        win = tk.Toplevel(self.root)
+        win.transient(self.root)
+        win.resizable(False, False)
+        win.title(titles[action])
+        pad = ttk.Frame(win, padding=16)
+        pad.pack(fill="both", expand=True)
+
+        info = (f"型号：{rec.get('model', '-')}    序列号：{rec.get('serial', '-')}\n"
+                f"IP：{rec['ip']}    MAC：{rec.get('mac', '-')}")
+        ttk.Label(pad, text=info, justify="left").pack(anchor="w")
+
+        form = ttk.Frame(pad)
+        form.pack(fill="x", pady=(12, 8))
+        form.columnconfigure(1, weight=1)
+        entries = {}
+        row = 0
+
+        def add_row(label, key, show=None):
+            nonlocal row
+            ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=4)
+            e = ttk.Entry(form, show=show, width=28)
+            e.grid(row=row, column=1, sticky="ew", pady=4, padx=(10, 0))
+            entries[key] = e
+            row += 1
+
+        if action == "activate":
+            add_row("激活密码：", "pwd", "*")
+            add_row("确认密码：", "pwd2", "*")
+        elif action == "network":
+            add_row("IP 地址：", "ip")
+            add_row("子网掩码：", "mask")
+            add_row("网关：", "gw")
+        else:
+            add_row("旧密码：", "old", "*")
+            add_row("新密码：", "pwd", "*")
+            add_row("确认新密码：", "pwd2", "*")
+
+        ttk.Label(pad, text=notes[action], foreground=UI_TEXT_SUB,
+                  wraplength=380, justify="left").pack(anchor="w", pady=(4, 12))
+
+        scheme, port = self._device_web_target(which, rec)
+        btns = ttk.Frame(pad)
+        btns.pack(fill="x")
+        ttk.Button(btns, text=titles[action], style="Primary.TButton", state="disabled",
+                   command=lambda: messagebox.showinfo(
+                       "暂未支持", "该配置项待厂商私有协议支持，可先通过 Web 管理页操作。")
+                   ).pack(side="left")
+        ttk.Button(btns, text="打开 Web 管理页",
+                   command=lambda: self.open_web(rec["ip"], scheme, port)
+                   ).pack(side="left", padx=8)
+        ttk.Button(btns, text="关闭", command=win.destroy).pack(side="right")
 
     def _clear_tree(self, which):
         if which == "hik":
@@ -1041,7 +1192,8 @@ class App:
 
         bar = ttk.Frame(tab, padding=(8, 8, 8, 2))
         bar.grid(row=0, column=0, sticky="ew")
-        self.btn_hik = ttk.Button(bar, text="搜索海康设备", command=self.start_hik_search)
+        self.btn_hik = ttk.Button(bar, text="搜索海康设备", style="Primary.TButton",
+                                   command=self.start_hik_search)
         self.btn_hik.pack(side="left")
         self.btn_hik_stop = ttk.Button(bar, text="停止", state="disabled",
                                        command=self.stop_hik_search)
@@ -1049,7 +1201,7 @@ class App:
         ttk.Button(bar, text="清空", command=lambda: self._clear_tree("hik")).pack(side="left")
         ttk.Button(bar, text="导出清单",
                    command=lambda: self.export_table("hik")).pack(side="left", padx=6)
-        self.lbl_hik = ttk.Label(bar, text="共 0 台", foreground="#333333")
+        self.lbl_hik = ttk.Label(bar, text="共 0 台", foreground=UI_TEXT)
         self.lbl_hik.pack(side="right")
 
         self.hik_bar = ttk.Progressbar(tab, mode="indeterminate")
@@ -1061,6 +1213,8 @@ class App:
                  "init": ("初始化状态", 95), "http": ("HTTP端口", 80),
                  "mac": ("MAC地址", 125)}
         self.hik_tree = self._make_tree(tab, cols, heads, 2, "hik")
+        self._add_tip(tab, "右键设备行可激活未初始化设备、查看网络参数 / 修改密码，或打开 Web 管理页；"
+                           "激活与改配的私有协议下发待后续版本支持。", 3)
 
     def _fill_hik_row(self, r, idx=None):
         self.hik_tree.insert("", "end", values=(
@@ -1146,12 +1300,12 @@ class App:
         self.btn_dahua_scan = ttk.Button(r0, text="扫描该范围(37777)",
                                          command=self.dahua_quick_scan)
         self.btn_dahua_scan.pack(side="left")
-        self.lbl_dahua = ttk.Label(r0, text="共 0 台", foreground="#333333")
+        self.lbl_dahua = ttk.Label(r0, text="共 0 台", foreground=UI_TEXT)
         self.lbl_dahua.pack(side="right")
 
         r1 = ttk.Frame(tab, padding=(8, 2, 8, 2))
         r1.grid(row=1, column=0, sticky="ew")
-        self.btn_dahua = ttk.Button(r1, text="搜索大华设备",
+        self.btn_dahua = ttk.Button(r1, text="搜索大华设备", style="Primary.TButton",
                                     command=self.start_dahua_listen)
         self.btn_dahua.pack(side="left")
         self.btn_dahua_stop = ttk.Button(r1, text="停止", state="disabled",
@@ -1176,6 +1330,8 @@ class App:
                  "model": ("型号", 165), "version": ("版本号", 145),
                  "serial": ("序列号", 170), "source": ("来源", 120)}
         self.dahua_tree = self._make_tree(tab, cols, heads, 3, "dahua")
+        self._add_tip(tab, "右键设备行可查看网络参数 / 修改密码，或打开 Web 管理页；"
+                           "激活与改配的私有协议下发待后续版本支持。", 4)
 
     def _fill_dahua_row(self, r, idx=None):
         self.dahua_tree.insert("", "end", values=(
