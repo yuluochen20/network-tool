@@ -537,7 +537,7 @@ class App:
         holder = tk.Frame(tab, bg=UI_BORDER)
         holder.grid(row=1, column=0, sticky="nsew", padx=8, pady=(0, 8))
         self.grid_holder = holder
-        self.grid_frame = tk.Frame(holder, bg=UI_CARD)
+        self.grid_frame = tk.Frame(holder, bg=UI_BORDER)
         self.grid_frame.pack(fill="both", expand=True, padx=1, pady=1)
         for r in range(16):
             self.grid_frame.rowconfigure(r, weight=1, uniform="cell")
